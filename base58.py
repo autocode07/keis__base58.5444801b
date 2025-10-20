@@ -157,11 +157,6 @@ def main():
 
     data = buffer(args.file).read()
 
-    try:
-        result = fun(data)
-    except Exception as e:
-        sys.exit(e)
-
     if not isinstance(result, bytes):
         result = result.encode('ascii')
 
