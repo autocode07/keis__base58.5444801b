@@ -116,10 +116,10 @@ def b58decode_check(v):
     result = b58decode(v)
     result, check = result[:-4], result[-4:]
     digest = sha256(sha256(result).digest()).digest()
-
-    if check != digest[:4]:
-        raise ValueError("Invalid checksum")
-
+    
+    if digest[:4] != check:
+        raise ValueError("Base58 checksum failed")
+    
     return result
 
 
