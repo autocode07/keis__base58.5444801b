@@ -44,14 +44,9 @@ def scrub_input(v):
 
 
 def b58encode_int(i, default_one=True):
-    '''Encode an integer using Base58'''
-    if not i and default_one:
-        return alphabet[0:1]
-    string = b""
-    while i:
-        i, idx = divmod(i, 58)
-        string = alphabet[idx:idx+1] + string
-    return string
+    """Encode an integer using Base58"""
+    """TODO: Implement this function"""
+    pass
 
 
 def b58encode(v):
@@ -124,48 +119,53 @@ def b58decode_check(v):
 
 
 def main():
-    '''Base58 encode or decode FILE, or standard input, to standard output.'''
-
+    """Base58 encode or decode FILE, or standard input, to standard output."""
     import sys
-    import argparse
-
-    stdout = buffer(sys.stdout)
-
-    parser = argparse.ArgumentParser(description=main.__doc__)
-    parser.add_argument(
-        'file',
-        metavar='FILE',
-        nargs='?',
-        type=argparse.FileType('r'),
-        default='-')
-    parser.add_argument(
-        '-d', '--decode',
-        action='store_true',
-        help='decode data')
-    parser.add_argument(
-        '-c', '--check',
-        action='store_true',
-        help='append a checksum before encoding')
-
-    args = parser.parse_args()
-    fun = {
-        (False, False): b58encode,
-        (False, True): b58encode_check,
-        (True, False): b58decode,
-        (True, True): b58decode_check
-    }[(args.decode, args.check)]
-
-    data = buffer(args.file).read()
-
+    
+    # Simple argument parsing
+    if len(sys.argv) < 2:
+        print("Usage: python base58.py [encode|decode] [file]", file=sys.stderr)
+        sys.exit(1)
+    
+    mode = sys.argv[1].lower()
+    
+    if mode not in ['encode', 'decode']:
+        print("Mode must be 'encode' or 'decode'", file=sys.stderr)
+        sys.exit(1)
+    
+    # Get input
+    if len(sys.argv) > 2:
+        # Read from file
+        try:
+            with open(sys.argv[2], 'rb') as f:
+                data = f.read()
+        except IOError as e:
+            print(f"Error reading file: {e}", file=sys.stderr)
+            sys.exit(1)
+    else:
+        # Read from stdin
+        if hasattr(sys.stdin, 'buffer'):
+            data = sys.stdin.buffer.read()
+        else:
+            data = sys.stdin.read().encode('utf-8')
+    
     try:
-        result = fun(data)
+        if mode == 'encode':
+            result = b58encode(data)
+            if isinstance(result, bytes):
+                result = result.decode('ascii')
+            print(result)
+        else:  # decode
+            if isinstance(data, bytes):
+                data = data.decode('ascii').strip()
+            result = b58decode(data)
+            if hasattr(sys.stdout, 'buffer'):
+                sys.stdout.buffer.write(result)
+            else:
+                sys.stdout.write(result.decode('utf-8'))
     except Exception as e:
-        sys.exit(e)
-
-    if not isinstance(result, bytes):
-        result = result.encode('ascii')
-
-    stdout.write(result)
+        print(f"Error: {e}", file=sys.stderr)
+        sys.exit(1)
 
 
 if __name__ == '__main__':
