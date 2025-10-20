@@ -44,14 +44,9 @@ def scrub_input(v):
 
 
 def b58encode_int(i, default_one=True):
-    '''Encode an integer using Base58'''
-    if not i and default_one:
-        return alphabet[0:1]
-    string = b""
-    while i:
-        i, idx = divmod(i, 58)
-        string = alphabet[idx:idx+1] + string
-    return string
+    """Encode an integer using Base58"""
+    """TODO: Implement this function"""
+    pass
 
 
 def b58encode(v):
@@ -100,7 +95,7 @@ def b58decode(v):
         acc, mod = divmod(acc, 256)
         result.append(mod)
 
-    return (b'\0' * (origlen - newlen) + bseq(reversed(result)))
+    return (b'\0' * newlen + bseq(reversed(result)))
 
 
 def b58encode_check(v):
