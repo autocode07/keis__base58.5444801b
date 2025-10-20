@@ -96,9 +96,6 @@ def b58decode(v):
     acc = b58decode_int(v)
 
     result = []
-    while acc > 0:
-        acc, mod = divmod(acc, 256)
-        result.append(mod)
 
     return (b'\0' * (origlen - newlen) + bseq(reversed(result)))
 
